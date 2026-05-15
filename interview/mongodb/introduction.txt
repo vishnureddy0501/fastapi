@@ -1,0 +1,32 @@
+aggregation process:
+--------------------
+doc1, doc2 ............
+
+perform match (nothing but filtering)
+
+now perform group operation
+
+
+aggregate():
+-----------
+it has several stages.
+db.collection.aggregate([state1, stage2 ..., stageN])
+
+
+aggregation stage operators:
+------------------------------
+syntax: { <operation>: {}}
+{ $match: { age: {$gt: 20 }}}
+{$group: { _id: '$age' }}
+{$sort: { count: -1 }}
+
+operators: $match, $group, $sort, $project, $count, $limit, $skip, $out
+
+$out (writes the result of aggregation into another collection)
+
+
+aggregation expression:
+-----------------------
+{$group: { _id: "$age" }}
+{$group: { _id: "$company.location.country" }}
+{$group: { $and: [{ age: { $gt : 20}}, { gender: "female" }]}}

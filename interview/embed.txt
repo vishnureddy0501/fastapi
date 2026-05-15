@@ -1,0 +1,67 @@
+First: default behavior (NO embedding)
+--------------------------------------
+@app.put("/items")
+def update_item(item: Item):
+    return item
+Request body
+{
+  "name": "Pen",
+  "price": 10
+}
+
+This is:
+	✅ best for single body models
+	This is what you should use 90% of the time.
+
+What embed=True actually does
+------------------------------
+@app.put("/items")
+def update_item(item: Item = Body(..., embed=True)):
+    return item
+Request body now becomes
+{
+  "item": {
+    "name": "Pen",
+    "price": 10
+  }
+}
+
+So FastAPI wraps your model inside a key.
+
+WHY would anyone want this? 🤔
+---------------------------
+Required when mixing multiple body fields (without models)
+	@app.put("/items")
+	def update_item(
+		item: Item = Body(..., embed=True),
+		importance: int = Body(...),
+	):
+
+	Request:
+		{
+			"item": {
+				"name": "Pen",
+				"price": 10
+			},
+			"importance": 5
+		}
+
+	Without embed=True, FastAPI wouldn’t know how to split fields.
+
+
+with embed = True we are saying:
+---------------------------------
+“Do NOT merge the model fields into root. Wrap it under the key item.”
+
+
+Why not embed=True for importance?
+---------------------------------
+importance is already a primitive
+It already behaves as a named key
+There’s nothing to “unwrap”
+
+
+Final Answer
+	You don’t write embed=True for importance because:
+	Only Pydantic models need embedding control.
+	Primitive types are already embedded automatically.

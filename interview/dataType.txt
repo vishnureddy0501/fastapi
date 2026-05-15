@@ -1,0 +1,36 @@
+1️⃣ published: bool = True
+	class Item(BaseModel):
+		published: bool = True
+	✅ Meaning:
+		Field is optional in request
+		If missing → default = True
+		If provided → must be true or false
+		❌ null is NOT allowed
+
+	Valid JSON:
+		{}
+			→ published = True
+		{ "published": false }
+			→ published = False
+		❌ Invalid:
+			{ "published": null }
+			This will raise validation error.
+
+2️⃣ published: Optional[bool] = True
+	from typing import Optional
+	class Item(BaseModel):
+		published: Optional[bool] = True
+	
+	✅ Meaning:
+		Field can be:
+			true, false, null
+		If missing → default = True
+	Valid JSON:
+	{}
+		→ True
+
+	{ "published": false }
+		→ False
+
+	{ "published": null }
+		→ None

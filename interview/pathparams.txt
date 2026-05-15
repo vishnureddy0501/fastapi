@@ -1,0 +1,1 @@
+if you sent any type (int, str ...) from frontend. it will get received as a string to backend.

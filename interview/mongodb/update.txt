@@ -1,0 +1,49 @@
+update_one()
+update_many()
+replace_one()
+find_one_and_update() ⭐ (very important)
+
+
+
+🟢 1️⃣ update_one()
+-----------------
+await collection.update_one(filter_query, update_query)
+
+await collection.update_one(
+    {"_id": ObjectId(user_id)},
+    {"$set": {"name": "Vishnu"}}
+)
+Important:
+
+You MUST use update operators like $set.
+
+Return type:
+	result.matched_count   # how many matched
+	result.modified_count  # how many actually changed
+
+Use this in production:
+	if result.matched_count == 0:
+    	raise HTTPException(status_code=404, detail="Not found")
+
+
+🟢 2️⃣ update_many()
+--------------------
+	await collection.update_many(
+		{"status": "OPEN"},
+		{"$set": {"status": "IN_PROGRESS"}}
+	)
+
+Use this when bulk updating based on condition.
+
+
+🟢 3️⃣ replace_one()
+	Replaces entire document.
+	⚠ Rarely used in APIs.
+	
+	await collection.replace_one(
+		{"_id": ObjectId(user_id)},
+		new_document
+	)
+This removes all old fields except _id.
+Use only if you want full replacement.
+

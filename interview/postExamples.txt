@@ -1,0 +1,42 @@
+# post request example
+from pydantic import BaseModel
+from typing import Optional
+
+
+# request 
+# POST /users
+# Content-Type: application/json
+
+# {
+#   "name": "Vishnu",
+#   "age": 25
+# }
+class User(BaseModel):
+    name: str
+    age: int
+    city: Optional[int] = None
+
+@app.post("/users")
+def create_user(user: User):
+    return user  // user is a pydantic model. for converting pydantic model to dictionary use user.dict()
+
+
+
+
+# multiple body fields
+
+# {
+#   "item": { "title": "Book", "price": 100 },
+#   "user": { "name": "Vishnu" }
+# }
+
+class Item(BaseModel):
+    title: str
+    price: float
+
+class User(BaseModel):
+    name: str
+
+@app.post("/order")
+def create_order(item: Item, user: User):
+    return {"item": item, "user": user}

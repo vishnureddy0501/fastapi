@@ -1,0 +1,8 @@
+| Scenario    | How to declare            |
+| ----------- | ------------------------- |
+| URL param   | `/items/{id}`             |
+| Query param | `q: str = None`           |
+| Body JSON   | `model: BaseModel`        |
+| Form        | `Form(...)`               |
+| File        | `File(...)`               |
+| Validation  | `Query(...)`, `Body(...)` |

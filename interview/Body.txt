@@ -1,0 +1,59 @@
+When is Body(...) actually needed?
+1️⃣ Multiple body parameters
+
+FastAPI allows only ONE body by default.
+If you want more than one → you must use Body(...).
+
+@app.put("/users/{user_id}")
+def update_user(
+    user_id: int,
+    item: Item = Body(...),
+    importance: int = Body(...),
+):
+    ...
+
+Request body:
+
+{
+  "item": { "name": "Book", "price": 100 },
+  "importance": 5
+}
+
+2️⃣ Required / optional control
+	item: Item = Body(...)        # required
+	item: Item | None = Body(None)  # optional
+
+3️⃣ Extra metadata (docs, examples)
+item: Item = Body(
+    ...,
+    description="Item to update",
+    example={"name": "Pen", "price": 10}
+)
+4️⃣ Embedding the body
+item: Item = Body(..., embed=True)
+
+Request body:
+
+{
+  "item": {
+    "name": "Pen",
+    "price": 10
+  }
+}
+
+Final recommendation (best practice)
+------------------------------------
+For single-body models, keep it clean:
+
+def update_user(
+    user_id: int,
+    notify: bool = False,
+    item: Item,
+):
+
+Use Body(...) only when you need control.
+
+One-line rule to remember 🧠
+
+Pydantic model = body (automatic)
+Primitive types = query unless told otherwise

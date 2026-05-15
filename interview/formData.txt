@@ -1,0 +1,19 @@
+Below is the example for HTML Forms:
+-----------------------------------
+
+from fastapi import Form
+
+@app.post("/login")
+def login(username: str = Form(...), password: str = Form(...)):
+    return {"username": username}
+
+
+File uploads:
+-------------
+from fastapi import UploadFile, File
+
+@app.post("/upload")
+def upload(file: UploadFile = File(...)):
+    return {"filename": file.filename}
+
+	

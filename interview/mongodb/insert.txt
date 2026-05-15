@@ -1,0 +1,128 @@
+There are 3 main insert operations:
+	insert_one()
+	insert_many()
+
+insert_one:
+----------
+from datetime import datetime
+
+async def create_user():
+    user = {
+        "name": "Vishnu",
+        "email": "vishnu@gmail.com",
+        "age": 25,
+        "is_active": True,
+        "created_at": datetime.utcnow()
+    }
+
+    result = await collection.insert_one(user)
+
+    print("Inserted ID:", result.inserted_id)
+
+retun type: result.inserted_id  # ObjectId
+
+you must convert it to string before returning to frontend.
+	user_id = str(result.inserted_id)
+
+
+insert many:
+------------
+async def create_users():
+    users = [
+        {"name": "A", "age": 22},
+        {"name": "B", "age": 30},
+        {"name": "C", "age": 27},
+    ]
+
+    result = await collection.insert_many(users)
+
+    print("Inserted IDs:", result.inserted_ids)
+
+
+return type: result.inserted_ids  # list of ObjectId
+convert to string: 
+	ids = [str(_id) for _id in result.inserted_ids]
+
+
+
+
+3️⃣ Insert With Pydantic Model (Your Project Style)
+-------------------------------------------------
+Request Model:
+--------------
+	from pydantic import BaseModel
+
+	class UserCreateRequest(BaseModel):
+		name: str
+		age: int
+
+Service Function:
+----------------
+async def create_user(payload: UserCreateRequest):
+    data = payload.model_dump()
+    data["created_at"] = datetime.utcnow()
+    data["is_deleted"] = False
+
+    result = await collection.insert_one(data)
+
+    return {
+        "id": str(result.inserted_id),
+        **data
+    }
+
+
+insert with custom id:
+----------------------
+4️⃣ Insert With Custom _id
+
+By default MongoDB creates _id.
+But you can provide your own:
+
+from bson import ObjectId
+
+async def insert_with_custom_id():
+    user = {
+        "_id": ObjectId(),
+        "name": "Custom ID User"
+    }
+
+    await collection.insert_one(user)
+
+
+
+5️⃣ Insert If Not Exists (Unique Constraint Style)
+---------------------------------------------------
+MongoDB doesn't have INSERT IF NOT EXISTS like SQL.
+
+You enforce uniqueness using indexes.
+
+Create unique index:
+	await collection.create_index("email", unique=True)
+
+Then insert:
+	try:
+		await collection.insert_one({"email": "test@gmail.com"})
+	except Exception as e:
+		print("Duplicate key error")
+
+real world example:
+-------------------
+async def create_action_item(tenant: str, payload):
+    collection = await get_collection(tenant)
+
+    data = payload.model_dump()
+    data.update({
+        "created_at": datetime.utcnow(),
+        "updated_at": datetime.utcnow(),
+        "is_deleted": False
+    })
+
+    result = await collection.insert_one(data)
+
+    if not result.inserted_id:
+        raise HTTPException(status_code=500, detail="Insert failed")
+
+    return {
+        "id": str(result.inserted_id),
+        **data
+    }

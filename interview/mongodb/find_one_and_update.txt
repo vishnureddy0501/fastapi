@@ -1,0 +1,146 @@
+🟢 4️⃣ find_one_and_update() ⭐ IMPORTANT
+	Most useful in APIs.
+	Why?
+		It updates	And returns the updated document In one DB call
+	
+	from pymongo import ReturnDocument
+	updated_user = await collection.find_one_and_update(
+		{"_id": ObjectId(user_id)},
+		{"$set": {"name": "Updated Name"}},
+		return_document=ReturnDocument.AFTER
+	)
+
+🔥 Update Operators You MUST Know
+--------------------------------
+1️⃣ $set (Most Used)
+	Update fields.
+	{"$set": {"status": "COMPLETED"}}
+2️⃣ $unset
+	Remove field.
+	{"$unset": {"temporary_field": ""}}
+3️⃣ $inc
+	Increment number.
+	{"$inc": {"count": 1}} 
+4️⃣ $push (Add to array)
+	{"$push": {"owners": new_owner}}
+5️⃣ $pull (Remove from array)
+	{"$pull": {"owners": {"id": owner_id}}}
+6️⃣ $addToSet (Add unique to array)
+	{"$addToSet": {"owners": new_owner}}
+
+Prevents duplicates.
+
+🟡 Partial Update (Like Your Project)
+
+In FastAPI with Pydantic:
+
+update_data = payload.model_dump(exclude_unset=True)
+
+Then:
+
+update_data["updated_at"] = datetime.utcnow()
+
+await collection.update_one(
+    {"_id": obj_id},
+    {"$set": update_data}
+)
+
+This ensures only provided fields update.
+
+This is correct production pattern.
+
+🟡 Update Nested Fields
+----------------------
+If document is:
+
+{
+  "owner": {
+    "id": "123",
+    "name": "John"
+  }
+}
+await collection.update_one(
+    {"_id": obj_id},
+    {"$set": {"owner.name": "New Name"}}
+)
+
+Use dot notation.
+
+🟡 Update Inside Array
+----------------------
+If structure:
+
+{
+  "owners": [
+    {"id": "1", "name": "A"},
+    {"id": "2", "name": "B"}
+  ]
+}
+
+Update specific array item:
+
+await collection.update_one(
+    {"owners.id": "2"},
+    {"$set": {"owners.$.name": "Updated B"}}
+)
+
+$ = matched array element.
+
+🟡 Soft Delete (Like Your Project)
+
+Instead of delete:
+
+await collection.update_one(
+    {"_id": obj_id},
+    {"$set": {"is_deleted": True}}
+)
+
+Always filter with:
+
+{"is_deleted": False}
+
+This is standard production practice.
+
+🟡 Upsert (Insert if not exists)
+await collection.update_one(
+    {"email": "test@gmail.com"},
+    {"$set": {"name": "Test"}},
+    upsert=True
+)
+
+If document doesn’t exist → it creates one.
+
+🟡 Atomic Update Pattern (Very Important)
+
+Example: Increment counter safely
+
+await collection.update_one(
+    {"_id": obj_id},
+    {"$inc": {"view_count": 1}}
+)
+
+This is atomic. No race condition.
+
+🔥 Best Production Update Pattern
+
+This is what you should follow:
+
+async def update_user(user_id: str, payload):
+    obj_id = ObjectId(user_id)
+
+    update_data = payload.model_dump(exclude_unset=True)
+
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No fields to update")
+
+    update_data["updated_at"] = datetime.utcnow()
+
+    result = await collection.update_one(
+        {"_id": obj_id},
+        {"$set": update_data}
+    )
+
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    return True
